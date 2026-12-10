@@ -1,4 +1,4 @@
-namespace WebApplication.Models
+namespace Presentation.Models
 {
     public class ErrorViewModel
     {

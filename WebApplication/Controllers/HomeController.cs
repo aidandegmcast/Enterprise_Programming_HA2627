@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
-using WebApplication.Models;
+using Presentation.Models;
 
-namespace WebApplication.Controllers
+namespace Presentation.Controllers
 {
     public class HomeController : Controller
     {
