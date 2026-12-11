@@ -31,7 +31,15 @@ namespace Presentation.Controllers
             var eventItem = _eventRepository.GetEvent(eventId);   // your Task 2 method
             if (eventItem == null) return NotFound();
 
-            byte[] pdf = documentGenerationService.GenerateDocument(eventItem, documentType, layout);
+            byte[] pdf;
+            try
+            {
+                pdf = documentGenerationService.GenerateDocument(eventItem, documentType, layout);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message); 
+            }
 
             var safeTitle = string.Concat(eventItem.Title.Split(Path.GetInvalidFileNameChars()));
             var fileName = $"{safeTitle}-{documentType}{(layout != null && documentType == "poster" ? "-" + layout : "")}.pdf";

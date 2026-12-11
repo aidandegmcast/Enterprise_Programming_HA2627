@@ -1,9 +1,10 @@
 using Common.Interfaces;
 using DataAccess.Context;
 using DataAccess.Repositories;
+using DataAccess.Seed;
 using Microsoft.EntityFrameworkCore;
-using Presentation.Services.DocumentStorage;
 using Presentation.Services.DocumentGeneration;
+using Presentation.Services.DocumentStorage;
 using Presentation.Services.PosterLayouts;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,7 +16,7 @@ builder.Services.AddDbContext<EventFlowDbContext>(options => options.UseSqlite(b
 builder.Services.AddScoped<IEventRepository, EventDbRepository>();
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.AddKeyedScoped<IDocumentStorage, HostedDocumentStorage>("NoSave");
+builder.Services.AddKeyedScoped<IDocumentStorage, NoSaveDocumentStorage>("NoSave");
 builder.Services.AddKeyedScoped<IDocumentStorage, HostedDocumentStorage>("Hosted");
 
 builder.Services.AddScoped<EventDocumentFactory>();
@@ -36,6 +37,13 @@ builder.Services.AddScoped<IDocumentStorage>(sp =>
 builder.Services.AddScoped<DocumentGenerationService>();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<EventFlowDbContext>();
+    db.Database.Migrate();   // applies migrations (useful on the hosted DB too)
+    DbSeeder.Seed(db);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -59,7 +67,3 @@ app.MapControllerRoute(
 
 
 app.Run();
-
-internal interface IPosterLayoutFactory
-{
-}

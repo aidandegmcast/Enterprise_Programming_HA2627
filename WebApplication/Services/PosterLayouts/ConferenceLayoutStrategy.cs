@@ -28,8 +28,8 @@ namespace Presentation.Services.PosterLayouts
                         {
                             body.Spacing(10);
                             body.Item().Text(e.Description).FontSize(15);
-                            body.Item().PaddingTop(15).Text($"📅 {e.Date:dd MMMM yyyy, HH:mm}").Bold();
-                            body.Item().Text($"📍 {e.Venue}");
+                            body.Item().PaddingTop(15).Text($"{e.Date:dd MMMM yyyy, HH:mm}").Bold();
+                            body.Item().Text($"{e.Venue}");
                             body.Item().Text($"Organiser: {e.Organiser}");
                             body.Item().PaddingTop(20).Background(Colors.Amber.Lighten3).Padding(12)
                                 .Text($"Tickets from €{e.TicketPrice:0.00}").FontSize(20).Bold();

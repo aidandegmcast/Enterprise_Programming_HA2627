@@ -4,17 +4,51 @@
 @{
 }
 
-<form asp-action="GenerateDocument" method="post">
+@model Common.Models.Event
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h1>@Model.Title</h1>
+<p class="text-muted">@Model.Category · @Model.Date.ToString("dddd, dd MMMM yyyy, HH:mm") · @Model.Venue</p>
+<p>@Model.Description</p>
+<p><strong>Organiser:</strong> @Model.Organiser &nbsp; <strong>Ticket:</strong> @($"€{Model.TicketPrice:0.00}") &nbsp; <strong>Capacity:</strong> @Model.Capacity</p>
+
+<h3 class="mt-4">Sessions</h3>
+@if (!Model.Sessions.Any())
+{
+    <p class="text-muted">No sessions for this event yet.</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead><tr><th>Time</th><th>Title</th><th>Speaker</th><th>Room</th></tr></thead>
+        <tbody>
+            @foreach (var s in Model.Sessions.OrderBy(s => s.StartTime))
+            {
+                <tr>
+                    <td>@s.StartTime.ToString("HH:mm")–@s.EndTime.ToString("HH:mm")</td>
+                    <td>@s.Title</td>
+                    <td>@s.Speaker</td>
+                    <td>@s.Room</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h3 class="mt-4">Generate a document</h3>
+<form asp-action="GenerateDocument" method="post" class="col-md-4">
     <input type="hidden" name="eventId" value="@Model.Id" />
 
-    <label>Document type</label>
+    <label class="form-label">Document type</label>
     <select name="documentType" id="documentType" class="form-select">
         <option value="poster">Event Poster</option>
         <option value="programme">Event Programme</option>
     </select>
 
-    <div id="layoutGroup">
-        <label>Poster layout</label>
+    <div id="layoutGroup" class="mt-2">
+        <label class="form-label">Poster layout</label>
         <select name="layout" class="form-select">
             <option value="professional">Professional</option>
             <option value="minimal">Minimal</option>
@@ -22,15 +56,21 @@
         </select>
     </div>
 
-    <button type="submit" class="btn btn-primary mt-2">Generate PDF</button>
+    <button type="submit" class="btn btn-primary mt-3">Generate PDF</button>
 </form>
 
-<script>
-    const type = document.getElementById('documentType');
-    const group = document.getElementById('layoutGroup');
-    type.addEventListener('change', () => {
-        const isPoster = type.value === 'poster';
-        group.style.display = isPoster ? 'block' : 'none';
-        group.querySelector('select').disabled = !isPoster;  // disabled = not posted
-    });
-</script>
+<a asp-action="Index" class="d-block mt-3">Back to catalogue</a>
+
+@section Scripts {
+    <script>
+        const type = document.getElementById('documentType');
+        const group = document.getElementById('layoutGroup');
+        function updateLayout() {
+            const isPoster = type.value === 'poster';
+            group.style.display = isPoster ? 'block' : 'none';
+            group.querySelector('select').disabled = !isPoster; // disabled fields aren't posted, so layout = null
+        }
+        type.addEventListener('change', updateLayout);
+        updateLayout(); // also run on page load (e.g. after the Back button)
+    </script>
+}
