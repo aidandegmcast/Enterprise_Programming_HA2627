@@ -1,0 +1,36 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+<form asp-action="GenerateDocument" method="post">
+    <input type="hidden" name="eventId" value="@Model.Id" />
+
+    <label>Document type</label>
+    <select name="documentType" id="documentType" class="form-select">
+        <option value="poster">Event Poster</option>
+        <option value="programme">Event Programme</option>
+    </select>
+
+    <div id="layoutGroup">
+        <label>Poster layout</label>
+        <select name="layout" class="form-select">
+            <option value="professional">Professional</option>
+            <option value="minimal">Minimal</option>
+            <option value="conference">Conference</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-2">Generate PDF</button>
+</form>
+
+<script>
+    const type = document.getElementById('documentType');
+    const group = document.getElementById('layoutGroup');
+    type.addEventListener('change', () => {
+        const isPoster = type.value === 'poster';
+        group.style.display = isPoster ? 'block' : 'none';
+        group.querySelector('select').disabled = !isPoster;  // disabled = not posted
+    });
+</script>

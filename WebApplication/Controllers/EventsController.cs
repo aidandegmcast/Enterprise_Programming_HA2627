@@ -16,28 +16,34 @@ namespace Presentation.Controllers
 
         public IActionResult Index() => View(_eventRepository.GetEvents());
 
+        public IActionResult Details(int id)
+        {
+            var eventItem = _eventRepository.GetEvent(id);
+            if (eventItem == null) return NotFound();
+            return View(eventItem);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult GenerateDocument(int eventId, string documentType, string? layout,
             [FromServices] DocumentGenerationService documentGenerationService)
         {
-            Event? eventItem = _eventRepository.GetEvent(eventId);
+            var eventItem = _eventRepository.GetEvent(eventId);   // your Task 2 method
             if (eventItem == null) return NotFound();
 
-            byte[] pdfBytes = documentGenerationService.GenerateDocument(eventItem, documentType, layout);
-            string fileName = $"{eventItem.Title}-{documentType}.pdf";
+            byte[] pdf = documentGenerationService.GenerateDocument(eventItem, documentType, layout);
 
-            string result = documentGenerationService.SaveDocument(pdfBytes, fileName);
+            var safeTitle = string.Concat(eventItem.Title.Split(Path.GetInvalidFileNameChars()));
+            var fileName = $"{safeTitle}-{documentType}{(layout != null && documentType == "poster" ? "-" + layout : "")}.pdf";
 
-            // Hosted returns an http(s) URL; NoSave returns Base64.
-            // The controller never checks the config, so switching modes needs no code change here.
-            if (Uri.TryCreate(result, UriKind.Absolute, out Uri? url) &&
-                (url.Scheme == Uri.UriSchemeHttp || url.Scheme == Uri.UriSchemeHttps))
+            string result = documentGenerationService.SaveDocument(pdf, fileName);
+
+            // Hosted storage returns a URL; NoSave returns Base64
+            if (result.StartsWith("http") || result.StartsWith("/"))
             {
                 ViewBag.DocumentUrl = result;
                 return View("DocumentReady");
             }
-
             return File(Convert.FromBase64String(result), "application/pdf", fileName);
         }
     }

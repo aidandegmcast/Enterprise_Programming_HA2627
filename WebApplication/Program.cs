@@ -4,8 +4,10 @@ using DataAccess.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Presentation.Services.DocumentStorage;
 using Presentation.Services.DocumentGeneration;
+using Presentation.Services.PosterLayouts;
 
 var builder = WebApplication.CreateBuilder(args);
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -15,6 +17,12 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddKeyedScoped<IDocumentStorage, HostedDocumentStorage>("NoSave");
 builder.Services.AddKeyedScoped<IDocumentStorage, HostedDocumentStorage>("Hosted");
+
+builder.Services.AddScoped<EventDocumentFactory>();
+
+builder.Services.AddKeyedScoped<IPosterLayoutStrategy, ProfessionalLayoutStrategy>("professional");
+builder.Services.AddKeyedScoped<IPosterLayoutStrategy, MinimalLayoutStrategy>("minimal");
+builder.Services.AddKeyedScoped<IPosterLayoutStrategy, ConferenceLayoutStrategy>("conference");
 
 string storageMode = builder.Configuration["DocumentStorage:Mode"]
     ?? throw new InvalidOperationException("DocumentStorage:Mode is missing from appsettings.json");
@@ -51,3 +59,7 @@ app.MapControllerRoute(
 
 
 app.Run();
+
+internal interface IPosterLayoutFactory
+{
+}
