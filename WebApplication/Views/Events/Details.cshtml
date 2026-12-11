@@ -10,6 +10,14 @@
 }
 
 <h1>@Model.Title</h1>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
 <p class="text-muted">@Model.Category · @Model.Date.ToString("dddd, dd MMMM yyyy, HH:mm") · @Model.Venue</p>
 <p>@Model.Description</p>
 <p><strong>Organiser:</strong> @Model.Organiser &nbsp; <strong>Ticket:</strong> @($"€{Model.TicketPrice:0.00}") &nbsp; <strong>Capacity:</strong> @Model.Capacity</p>
@@ -36,6 +44,17 @@ else
         </tbody>
     </table>
 }
+
+<h4 class="mt-3">Add a session</h4>
+<form asp-action="AddSession" method="post" class="row g-2 mb-4">
+    <input type="hidden" name="eventId" value="@Model.Id" />
+    <div class="col-md-3"><input name="Title" class="form-control" placeholder="Session title" required maxlength="100" /></div>
+    <div class="col-md-2"><input name="Speaker" class="form-control" placeholder="Speaker" required maxlength="100" /></div>
+    <div class="col-md-2"><input name="StartTime" type="datetime-local" class="form-control" value="@Model.Date.ToString("yyyy-MM-ddTHH:mm")" required /></div>
+    <div class="col-md-2"><input name="EndTime" type="datetime-local" class="form-control" value="@Model.Date.AddHours(1).ToString("yyyy-MM-ddTHH:mm")" required /></div>
+    <div class="col-md-2"><input name="Room" class="form-control" placeholder="Room" required maxlength="100" /></div>
+    <div class="col-md-1"><button type="submit" class="btn btn-success w-100">Add</button></div>
+</form>
 
 <h3 class="mt-4">Generate a document</h3>
 <form asp-action="GenerateDocument" method="post" class="col-md-4">

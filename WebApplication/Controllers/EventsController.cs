@@ -46,13 +46,48 @@ namespace Presentation.Controllers
 
             string result = documentGenerationService.SaveDocument(pdf, fileName);
 
-            // Hosted storage returns a URL; NoSave returns Base64
             if (result.StartsWith("http") || result.StartsWith("/"))
             {
                 ViewBag.DocumentUrl = result;
                 return View("DocumentReady");
             }
             return File(Convert.FromBase64String(result), "application/pdf", fileName);
+        }
+
+        [HttpGet]
+        public IActionResult Create() =>
+            View(new Event { Date = DateTime.Today.AddDays(7).AddHours(9) });
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Create(Event eventItem)
+        {
+            if (!ModelState.IsValid) return View(eventItem);
+
+            _eventRepository.AddEvent(eventItem);
+            TempData["Message"] = "Event created.";
+            return RedirectToAction(nameof(Details), new { id = eventItem.Id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult AddSession(int eventId, Session session)
+        {
+            if (_eventRepository.GetEvent(eventId) == null) return NotFound();
+
+            if (session.EndTime <= session.StartTime)
+                ModelState.AddModelError(nameof(Session.EndTime), "End time must be after start time.");
+
+            if (!ModelState.IsValid)
+            {
+                TempData["Error"] = string.Join(" ", ModelState.Values
+                    .SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                return RedirectToAction(nameof(Details), new { id = eventId });
+            }
+
+            _eventRepository.AddSession(eventId, session);
+            TempData["Message"] = "Session added.";
+            return RedirectToAction(nameof(Details), new { id = eventId });
         }
     }
 }
