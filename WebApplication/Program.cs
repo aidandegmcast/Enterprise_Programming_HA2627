@@ -2,6 +2,8 @@ using Common.Interfaces;
 using DataAccess.Context;
 using DataAccess.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Presentation.Services.DocumentStorage;
+using Presentation.Services.DocumentGeneration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +11,21 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<EventFlowDbContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<IEventRepository, EventDbRepository>();
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddKeyedScoped<IDocumentStorage, HostedDocumentStorage>("NoSave");
+builder.Services.AddKeyedScoped<IDocumentStorage, HostedDocumentStorage>("Hosted");
+
+string storageMode = builder.Configuration["DocumentStorage:Mode"]
+    ?? throw new InvalidOperationException("DocumentStorage:Mode is missing from appsettings.json");
+
+if (storageMode != "NoSave" && storageMode != "Hosted")
+    throw new InvalidOperationException($"Unknown DocumentStorage:Mode '{storageMode}'");
+
+builder.Services.AddScoped<IDocumentStorage>(sp =>
+    sp.GetRequiredKeyedService<IDocumentStorage>(storageMode));
+
+builder.Services.AddScoped<DocumentGenerationService>();
 
 var app = builder.Build();
 

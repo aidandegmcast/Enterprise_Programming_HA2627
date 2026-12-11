@@ -7,8 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Services\DocumentStorage\" />
-    <Folder Include="Services\DocumentGeneration\" />
     <Folder Include="Services\PosterLayouts\" />
   </ItemGroup>
 
